@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vistula Marketplace – Murat Açıkgöz (79865)</title>
+  <style>
+    :root { --bg:#f4f6fb; --panel:#fff; --text:#1f2430; --muted:#6b7280; --border:#e3e7ef;
+            --own:#2563eb; --ext:#0f9d76; --danger:#dc2626; --radius:12px; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+    header { background:#111827; color:#fff; padding:18px 28px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+    header h1 { margin:0; font-size:1.35rem; }
+    header p { margin:2px 0 0; color:#9ca3af; font-size:.9rem; }
+    header nav a { color:#cbd5e1; margin-left:16px; text-decoration:none; font-size:.9rem; }
+    main { max-width:1200px; margin:24px auto; padding:0 20px; display:grid; gap:24px; }
+    section { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:20px 22px; }
+    h2 { margin:0 0 4px; font-size:1.15rem; display:flex; align-items:center; gap:10px; }
+    .badge { font-size:.72rem; font-weight:600; padding:3px 9px; border-radius:999px; color:#fff; }
+    .own .badge { background:var(--own); } .ext .badge { background:var(--ext); }
+    .own { border-top:4px solid var(--own); } .ext { border-top:4px solid var(--ext); }
+    .sub { color:var(--muted); font-size:.88rem; margin:0 0 14px; }
+    form { display:grid; grid-template-columns: 2fr 3fr 1fr .8fr 1.4fr auto; gap:8px; margin-bottom:14px; }
+    input { padding:9px 10px; border:1px solid var(--border); border-radius:8px; font:inherit; min-width:0; }
+    button { padding:9px 14px; border:0; border-radius:8px; font:inherit; cursor:pointer; background:var(--own); color:#fff; }
+    button.secondary { background:#e5e7eb; color:var(--text); }
+    button.danger { background:var(--danger); }
+    button.small { padding:5px 10px; font-size:.82rem; }
+    .ext button { background:var(--ext); }
+    table { width:100%; border-collapse:collapse; font-size:.92rem; }
+    th, td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { color:var(--muted); font-weight:600; font-size:.8rem; text-transform:uppercase; letter-spacing:.03em; }
+    td.num, th.num { text-align:right; white-space:nowrap; }
+    .actions { white-space:nowrap; text-align:right; }
+    .msg { padding:10px 12px; border-radius:8px; font-size:.9rem; margin-bottom:12px; }
+    .msg.error { background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
+    .msg.ok { background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; }
+    .msg.warn { background:#fffbeb; color:#92400e; border:1px solid #fde68a; }
+    .row { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .muted { color:var(--muted); font-size:.85rem; }
+    footer { text-align:center; color:var(--muted); font-size:.82rem; padding:10px 0 30px; }
+    @media (max-width: 860px) { form { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🛒 Vistula Marketplace</h1>
+    <p>Murat Açıkgöz · Student ID 79865 · Partner (external supplier): Student ID 79789</p>
+  </div>
+  <nav>
+    <a href="/api/products" target="_blank">/api/products</a>
+    <a href="/api/external-products" target="_blank">/api/external-products</a>
+    <a href="/api/info" target="_blank">/api/info</a>
+  </nav>
+</header>
+
+<main>
+  <section class="own">
+    <h2>Our products <span class="badge">LOCAL DATABASE</span></h2>
+    <p class="sub">Products stored in this application's own database. Full CRUD via <code>/api/products</code>.</p>
+
+    <div id="own-msg"></div>
+    <form id="product-form" autocomplete="off">
+      <input type="hidden" id="p-id">
+      <input id="p-name" placeholder="Name *" required maxlength="120">
+      <input id="p-description" placeholder="Description" maxlength="1000">
+      <input id="p-price" placeholder="Price *" type="number" step="0.01" min="0" required>
+      <input id="p-currency" placeholder="PLN" value="PLN" required maxlength="3">
+      <input id="p-category" placeholder="Category *" required maxlength="60">
+      <div style="display:flex; gap:6px;">
+        <button type="submit" id="p-submit">Add</button>
+        <button type="button" class="secondary" id="p-cancel" hidden>Cancel</button>
+      </div>
+    </form>
+
+    <table>
+      <thead><tr><th>ID</th><th>Name</th><th>Description</th><th class="num">Price</th><th>Category</th><th></th></tr></thead>
+      <tbody id="own-body"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+    </table>
+  </section>
+
+  <section class="ext">
+    <div class="row">
+      <h2>External supplier products <span class="badge">PARTNER REST API</span></h2>
+      <button class="small" id="ext-refresh">Refresh</button>
+    </div>
+    <p class="sub">Retrieved by this application's backend from the partner application's REST API (<code>/api/external-products</code>). Read-only.</p>
+    <div id="ext-msg"></div>
+    <table>
+      <thead><tr><th>ID</th><th>Name</th><th>Description</th><th class="num">Price</th><th>Category</th></tr></thead>
+      <tbody id="ext-body"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody>
+    </table>
+    <p class="muted" id="ext-source"></p>
+  </section>
+</main>
+<footer>Team Project – IT · Vistula University · Cross-Application REST API Integration</footer>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const money = (p, c) => p == null ? '' : Number(p).toFixed(2) + ' ' + esc(c || '');
+  const msg = (el, type, text) => { $(el).innerHTML = text ? `<div class="msg ${type}">${esc(text)}</div>` : ''; };
+  let own = [];
+
+  async function loadOwn() {
+    try {
+      const res = await fetch('/api/products');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      own = await res.json();
+      $('own-body').innerHTML = own.length ? own.map(p => `
+        <tr><td>${p.id}</td><td><strong>${esc(p.name)}</strong></td><td>${esc(p.description)}</td>
+        <td class="num">${money(p.price, p.currency)}</td><td>${esc(p.category)}</td>
+        <td class="actions"><button class="small secondary" onclick="edit(${p.id})">Edit</button>
+        <button class="small danger" onclick="removeProduct(${p.id})">Delete</button></td></tr>`).join('')
+        : '<tr><td colspan="6" class="muted">No products yet.</td></tr>';
+    } catch (e) {
+      msg('own-msg', 'error', 'Could not load products: ' + e.message);
+    }
+  }
+
+  async function loadExternal() {
+    $('ext-body').innerHTML = '<tr><td colspan="5" class="muted">Loading from partner API… (a sleeping free server may need up to a minute)</td></tr>';
+    msg('ext-msg', '', '');
+    try {
+      const res = await fetch('/api/external-products');
+      const data = await res.json();
+      if (!data.available) {
+        msg('ext-msg', 'warn', '⚠️ ' + data.message + ' Our own products are still available above.');
+        $('ext-body').innerHTML = '<tr><td colspan="5" class="muted">Supplier unavailable.</td></tr>';
+      } else {
+        $('ext-body').innerHTML = data.products.length ? data.products.map(p => `
+          <tr><td>${esc(p.id)}</td><td><strong>${esc(p.name)}</strong></td><td>${esc(p.description)}</td>
+          <td class="num">${money(p.price, p.currency)}</td><td>${esc(p.category)}</td></tr>`).join('')
+          : '<tr><td colspan="5" class="muted">The supplier has no products.</td></tr>';
+      }
+      $('ext-source').textContent = (data.source ? 'Source: ' + data.source + ' · ' : '') + 'Fetched: ' + new Date(data.fetchedAt).toLocaleString();
+    } catch (e) {
+      msg('ext-msg', 'error', 'Could not load external products: ' + e.message);
+      $('ext-body').innerHTML = '';
+    }
+  }
+
+  function resetForm() {
+    $('product-form').reset(); $('p-id').value = ''; $('p-currency').value = 'PLN';
+    $('p-submit').textContent = 'Add'; $('p-cancel').hidden = true;
+  }
+
+  window.edit = (id) => {
+    const p = own.find(x => x.id === id); if (!p) return;
+    $('p-id').value = p.id; $('p-name').value = p.name; $('p-description').value = p.description || '';
+    $('p-price').value = p.price; $('p-currency').value = p.currency; $('p-category').value = p.category;
+    $('p-submit').textContent = 'Save'; $('p-cancel').hidden = false; $('p-name').focus();
+  };
+
+  window.removeProduct = async (id) => {
+    const res = await fetch('/api/products/' + id, { method: 'DELETE' });
+    if (res.status === 204) { msg('own-msg', 'ok', 'Product ' + id + ' deleted.'); loadOwn(); }
+    else msg('own-msg', 'error', 'Delete failed (HTTP ' + res.status + ').');
+  };
+
+  $('product-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const id = $('p-id').value;
+    const body = { name: $('p-name').value, description: $('p-description').value, price: $('p-price').value,
+                   currency: $('p-currency').value.toUpperCase(), category: $('p-category').value };
+    const res = await fetch(id ? '/api/products/' + id : '/api/products', {
+      method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (res.ok) { msg('own-msg', 'ok', id ? 'Product updated.' : 'Product added.'); resetForm(); loadOwn(); }
+    else {
+      const err = await res.json().catch(() => ({}));
+      msg('own-msg', 'error', (err.message || 'Error') + (err.errors ? ': ' + Object.entries(err.errors).map(([k, v]) => k + ' ' + v).join(', ') : ''));
+    }
+  });
+  $('p-cancel').addEventListener('click', resetForm);
+  $('ext-refresh').addEventListener('click', loadExternal);
+
+  loadOwn();
+  loadExternal();
+</script>
+</body>
+</html>

@@ -5,10 +5,10 @@
 | | |
 |---|---|
 | **Student** | Murat Açıkgöz – student ID **79865** |
-| **Partner** | Ozan Zaloğlu – student ID **79789** |
-| **My deployed application** | MY_APP_URL |
-| **Partner's deployed application** | PARTNER_APP_URL |
-| **Partner's GitHub repository** | PARTNER_REPO_URL |
+| **Partner** | Ozan Zaloğlu – student ID **79789** ([@ozanzaloglu096](https://github.com/ozanzaloglu096)) |
+| **My deployed application** | https://vistula-marketplace-79865.onrender.com |
+| **Partner's deployed application** | https://electronics-store-api-xmwl.onrender.com |
+| **Partner's GitHub repository** | https://github.com/ozanzaloglu096/electronics-store-api |
 
 ## Description
 
@@ -16,7 +16,8 @@ An online marketplace that sells **its own products** and also shows **products 
 
 - *Our products* are stored in this application's own database and can be created, read, updated and deleted (CRUD) in the web interface or through the REST API.
 - *External supplier products* come from my partner's application. My **backend** calls the partner's REST API (`GET /api/products`) and passes the result to the web interface. It never accesses the partner's database.
-- The integration works in both directions: the partner's application calls my `GET /api/products` in the same way.
+- The integration works in both directions: the partner's application (*Ozan Electronics*) calls my `GET /api/products` from its backend and shows my products in its own *External supplier products* section (`/api/external/products`).
+- Both applications use the agreed JSON fields `id`, `name`, `description`, `price`, `currency`, `category`. Extra fields sent by the partner (for example `sku`, `stock`, `attributes`) are ignored.
 - If the partner API is slow or down, the request times out (5 s by default) and the page shows *"External supplier is temporarily unavailable"*. Our own products keep working.
 
 **Technology:** Java 17, Spring Boot 3 (Web, Data JPA, Validation), H2 or PostgreSQL, HTML/CSS/JavaScript, Docker, Render.
@@ -27,13 +28,13 @@ An online marketplace that sells **its own products** and also shows **products 
 flowchart LR
     U1([Browser]) -->|HTML + fetch| A
     U2([Browser]) -->|HTML + fetch| B
-    subgraph A_sys [My application – 79865]
+    subgraph A_sys ["My application – 79865"]
         A[Spring Boot backend<br/>/api/products<br/>/api/external-products]
         ADB[(Own database<br/>products)]
         A <-->|JPA| ADB
     end
-    subgraph B_sys [Partner application – 79789]
-        B[Partner backend<br/>/api/products]
+    subgraph B_sys ["Partner application – 79789 (Ozan Electronics)"]
+        B[Partner backend<br/>/api/products<br/>/api/external/products]
         BDB[(Partner database<br/>products)]
         B <-->|own data access| BDB
     end
@@ -65,7 +66,7 @@ Neither application reads the other one's database. All communication goes throu
 
 ## REST API documentation
 
-Base URL: `MY_APP_URL`
+Base URL: `https://vistula-marketplace-79865.onrender.com`
 
 | Method | Endpoint | Description | Responses |
 |---|---|---|---|
@@ -83,7 +84,7 @@ Base URL: `MY_APP_URL`
 **Get all products**
 
 ```bash
-curl MY_APP_URL/api/products
+curl https://vistula-marketplace-79865.onrender.com/api/products
 ```
 
 ```json
@@ -96,7 +97,7 @@ curl MY_APP_URL/api/products
 **Create a product**
 
 ```bash
-curl -X POST MY_APP_URL/api/products \
+curl -X POST https://vistula-marketplace-79865.onrender.com/api/products \
   -H "Content-Type: application/json" \
   -d '{"name":"Desk lamp","description":"LED, 3 colour modes","price":129.00,"currency":"PLN","category":"Home"}'
 ```
@@ -108,9 +109,9 @@ curl -X POST MY_APP_URL/api/products \
 **Update / delete**
 
 ```bash
-curl -X PUT MY_APP_URL/api/products/6 -H "Content-Type: application/json" \
+curl -X PUT https://vistula-marketplace-79865.onrender.com/api/products/6 -H "Content-Type: application/json" \
   -d '{"name":"Desk lamp","description":"LED, 5 colour modes","price":139.00,"currency":"PLN","category":"Home"}'
-curl -X DELETE MY_APP_URL/api/products/6          # 204 No Content
+curl -X DELETE https://vistula-marketplace-79865.onrender.com/api/products/6          # 204 No Content
 ```
 
 **Validation error (400)**
@@ -123,17 +124,18 @@ curl -X DELETE MY_APP_URL/api/products/6          # 204 No Content
 **External supplier products – partner available**
 
 ```bash
-curl MY_APP_URL/api/external-products
+curl https://vistula-marketplace-79865.onrender.com/api/external-products
 ```
 
 ```json
 {
   "available": true,
-  "source": "PARTNER_APP_URL/api/products",
+  "source": "https://electronics-store-api-xmwl.onrender.com/api/products",
   "message": "OK",
   "fetchedAt": "2026-12-27T21:00:00Z",
   "products": [
-    { "id": 1, "name": "...", "description": "...", "price": 10.00, "currency": "PLN", "category": "..." }
+    { "id": 1, "name": "UltraBook 14", "description": "14-inch laptop, 16 GB RAM, 512 GB SSD", "price": 3899.00, "currency": "PLN", "category": "Laptops" },
+    { "id": 2, "name": "Phone X5", "description": "6.1-inch OLED smartphone, 128 GB", "price": 2199.00, "currency": "PLN", "category": "Smartphones" }
   ]
 }
 ```
@@ -143,7 +145,7 @@ curl MY_APP_URL/api/external-products
 ```json
 {
   "available": false,
-  "source": "PARTNER_APP_URL/api/products",
+  "source": "https://electronics-store-api-xmwl.onrender.com/api/products",
   "message": "External supplier is temporarily unavailable. Please try again later.",
   "fetchedAt": "2026-12-27T21:00:00Z",
   "products": []
@@ -168,7 +170,7 @@ git clone https://github.com/murat79865/vistula-marketplace-rest-integration.git
 cd vistula-marketplace-rest-integration
 
 # optional: point to the partner API
-export PARTNER_API_URL=PARTNER_APP_URL/api/products
+export PARTNER_API_URL=https://electronics-store-api-xmwl.onrender.com/api/products
 
 mvn spring-boot:run          # http://localhost:8080
 mvn test                     # automated tests (CRUD, validation, partner unavailable, info)
@@ -178,7 +180,7 @@ With Docker:
 
 ```bash
 docker build -t marketplace .
-docker run -p 8080:8080 -e PARTNER_API_URL=PARTNER_APP_URL/api/products marketplace
+docker run -p 8080:8080 -e PARTNER_API_URL=https://electronics-store-api-xmwl.onrender.com/api/products marketplace
 ```
 
 ## Deployment
@@ -191,7 +193,8 @@ Note: a free Render service sleeps after inactivity, so the first request can ta
 
 | Screenshot | Shows |
 |---|---|
-| ![app](doc/01-app-local-and-external.png) | Web interface: *Our products* (own database) and *External supplier products* (partner API) |
-| ![api](doc/02-api-products.png) | `GET /api/products` – JSON from my API |
-| ![ext](doc/03-api-external-products.png) | `GET /api/external-products` – data retrieved from the partner API |
-| ![down](doc/04-partner-unavailable.png) | Partner API unavailable – own products keep working |
+| ![app](doc/01-app-local-and-external.jpg) | Web interface: *Our products* (own database) and *External supplier products* (partner API) |
+| ![api](doc/02-api-products.jpg) | `GET /api/products` – JSON from my API |
+| ![ext](doc/03-api-external-products.jpg) | `GET /api/external-products` – data retrieved from the partner API |
+| ![down](doc/04-partner-unavailable.jpg) | Partner API not available – own products keep working |
+| ![partner](doc/05-partner-app-shows-my-products.jpg) | The partner's application showing my products as *External supplier products* (integration in the other direction) |

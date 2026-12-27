@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: vistula-marketplace-79865
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/info
+    envVars:
+      - key: PARTNER_API_URL
+        sync: false
